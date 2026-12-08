@@ -533,6 +533,11 @@ public:
        
         void ejecutarLinea(const std::string & linea)
         {
+            if (linea == "UNDO")
+            {
+                deshacerUltimo();
+                return;
+            }
             std::unique_ptr<Command> comando = parse(linea);
 
             if (comando == nullptr)
@@ -589,36 +594,62 @@ int main()
 
     Consola consola(mundo, jugador);
 
- 
-    std::vector<std::string> pruebas =
+    bool salirPrograma = false;
+
+    std::cout << "==================================" << std::endl;
+    std::cout << "       CONSOLA DEL VIDEOJUEGO     " << std::endl;
+    std::cout << "==================================" << std::endl;
+
+    while (!salirPrograma)
     {
-        "CREAR 1 10 20",
-        "MOVER 1 50 80",
-        "CONSEGUIR 100",
-        "ELIMINAR 1"
-    };
+        std::cout << "\nPulsa P para activar la consola..." << std::endl;
 
-    std::cout << "--- PRUEBAS DE LA CONSOLA ---" << std::endl;
-
-    for (const std::string& linea : pruebas)
-    {
-        std::cout << "\n> " << linea << std::endl;
-
-        std::unique_ptr<Command> comando = consola.parse(linea);
-
-        if (comando != nullptr)
+       
+        while ((GetAsyncKeyState('P') & 0x8000) == 0)
         {
-            comando->execute();
+            Sleep(50);
+        }
+
+       
+        FlushConsoleInputBuffer(GetStdHandle(STD_INPUT_HANDLE));
+
+        std::cout << "\nConsola activada." << std::endl;
+        std::cout << "Escribe SALIR para cerrar la consola." << std::endl;
+        std::cout << "Escribe FIN para terminar el programa." << std::endl;
+
+       
+        while (true)
+        {
+            std::string linea;
+
+            std::cout << "\n> ";
+
+            if (!std::getline(std::cin, linea))
+            {
+                salirPrograma = true;
+                break;
+            }
+
+           
+            if (linea == "SALIR")
+            {
+                std::cout << "Consola desactivada." << std::endl;
+                break;
+            }
+
+          
+            if (linea == "FIN")
+            {
+                salirPrograma = true;
+                break;
+            }
+
+           
+            consola.ejecutarLinea(linea);
         }
     }
 
-    std::cout << "\n--- ESTADO FINAL ---" << std::endl;
-
-    std::cout << "Entidades en el mundo: "
-        << mundo.getEntidades().size() << std::endl;
-
-    std::cout << "Objetos en inventario: "
-        << jugador.getInventario().size() << std::endl;
+    std::cout << "\nPrograma finalizado." << std::endl;
 
     return 0;
 }
