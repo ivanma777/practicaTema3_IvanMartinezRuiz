@@ -213,6 +213,52 @@ public:
 
 #pragma endregion
 
+#pragma region ComandosConcretos
+
+class CrearCommand : public Command
+{
+private:
+    Mundo& mundo;
+    int id;
+    float x;
+    float y;
+
+public:
+    CrearCommand(Mundo& mundo, int id, float x, float y) : mundo(mundo), id(id), x(x), y(y)
+    {
+    }
+
+    void execute() override
+    {
+        if (ejecutado)
+            return;
+
+        if (mundo.crearEntidad(id, x, y))
+        {
+            ejecutado = true;
+            std::cout << "Entidad creada " << std::endl;
+        }
+        else
+        {
+            std::cout << "Error al crear la entidad" << std::endl;
+        }
+    }
+
+    void undo() override
+    {
+        if (!ejecutado)
+            return;
+
+        if (mundo.eliminarEntidad(id))
+        {
+            ejecutado = false;
+            std::cout << "Creacion eliminada" << std::endl;
+        }
+    }
+};
+
+#pragma endregion
+
 int main()
 {
 
