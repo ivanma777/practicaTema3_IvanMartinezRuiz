@@ -1,6 +1,10 @@
 #include <iostream>
 #include <vector>
 #include <Windows.h>
+#include <memory>
+#include <sstream>
+#include <string>
+#include <utility>
 
 
 // CLASES PRINCIPALES
@@ -407,7 +411,195 @@ public:
 
 #pragma endregion
 
+#pragma region Consola
+
+class Consola
+{
+private:
+    Mundo& mundo;
+    Jugador& jugador;
+
+    bool sinParametrosExtra(std::istringstream& entrada)
+    {
+        std::string extra;
+
+        if (entrada >> extra)
+        {
+            std::cout << "Error: demasiados parametros" << std::endl;
+            return false;
+        }
+
+        return true;
+    }
+
+    std::vector<std::unique_ptr<Command>> historial;
+
+public:
+
+    Consola(Mundo& mundo, Jugador& jugador): mundo(mundo), jugador(jugador)
+    {
+    }
+
+   
+    std::unique_ptr<Command> parse(const std::string& linea)
+    {
+        std::istringstream entrada(linea);
+        std::string tipo;
+
+
+        if (!(entrada >> tipo))
+        {
+            std::cout << "Error: comando vacio" << std::endl;
+            return nullptr;
+        }
+
+
+        if (tipo == "CREAR")
+        {
+            int id;
+            float x, y;
+
+            if (!(entrada >> id >> x >> y))
+            {
+                std::cout << "Uso: CREAR ID X Y" << std::endl;
+                return nullptr;
+            }
+
+            if (!sinParametrosExtra(entrada))
+                return nullptr;
+
+            return std::unique_ptr<Command>(new CrearCommand(mundo, id, x, y)
+            );
+        }
+
+
+        else if (tipo == "MOVER")
+        {
+            int id;
+            float x, y;
+
+            if (!(entrada >> id >> x >> y))
+            {
+                std::cout << "Uso: MOVER ID X Y" << std::endl;
+                return nullptr;
+            }
+
+            if (!sinParametrosExtra(entrada))
+                return nullptr;
+
+            return std::unique_ptr<Command>(new MoverCommand(mundo, id, x, y)
+            );
+        }
+
+
+        else if (tipo == "ELIMINAR")
+        {
+            int id;
+
+            if (!(entrada >> id))
+            {
+                std::cout << "Uso: ELIMINAR ID" << std::endl;
+                return nullptr;
+            }
+
+            if (!sinParametrosExtra(entrada))
+                return nullptr;
+
+            return std::unique_ptr<Command>(new EliminarCommand(mundo, id)
+            );
+        }
+
+
+        else if (tipo == "CONSEGUIR")
+        {
+            int id;
+
+            if (!(entrada >> id))
+            {
+                std::cout << "Uso: CONSEGUIR ID" << std::endl;
+                return nullptr;
+            }
+
+            if (!sinParametrosExtra(entrada))
+                return nullptr;
+
+            return std::unique_ptr<Command>(new ConseguirCommand(jugador, id));
+        }
+
+
+        else
+        {
+            std::cout << "Error: comando desconocido" << std::endl;
+            return nullptr;
+        }
+    };
+       
+        void ejecutarLinea(const std::string & linea)
+        {
+            std::unique_ptr<Command> comando = parse(linea);
+
+            if (comando == nullptr)
+            {
+                return;
+            }
+
+           
+            comando->execute();
+
+            
+            if (comando->fueEjecutado())
+            {
+                historial.push_back(std::move(comando));
+            }
+        }
+
+       
+        size_t getNumeroComandos() const
+        {
+            return historial.size();
+        }
+    
+};
+
+#pragma endregion
+
 int main()
 {
+    Mundo mundo;
+    Jugador jugador;
 
+    Consola consola(mundo, jugador);
+
+ 
+    std::vector<std::string> pruebas =
+    {
+        "CREAR 1 10 20",
+        "MOVER 1 50 80",
+        "CONSEGUIR 100",
+        "ELIMINAR 1"
+    };
+
+    std::cout << "--- PRUEBAS DE LA CONSOLA ---" << std::endl;
+
+    for (const std::string& linea : pruebas)
+    {
+        std::cout << "\n> " << linea << std::endl;
+
+        std::unique_ptr<Command> comando = consola.parse(linea);
+
+        if (comando != nullptr)
+        {
+            comando->execute();
+        }
+    }
+
+    std::cout << "\n--- ESTADO FINAL ---" << std::endl;
+
+    std::cout << "Entidades en el mundo: "
+        << mundo.getEntidades().size() << std::endl;
+
+    std::cout << "Objetos en inventario: "
+        << jugador.getInventario().size() << std::endl;
+
+    return 0;
 }
