@@ -436,11 +436,8 @@ private:
 
 public:
 
-    Consola(Mundo& mundo, Jugador& jugador): mundo(mundo), jugador(jugador)
-    {
-    }
+    Consola(Mundo& mundo, Jugador& jugador): mundo(mundo), jugador(jugador){}
 
-   
     std::unique_ptr<Command> parse(const std::string& linea)
     {
         std::istringstream entrada(linea);
