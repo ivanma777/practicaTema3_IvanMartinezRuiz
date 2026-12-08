@@ -257,6 +257,154 @@ public:
     }
 };
 
+class MoverCommand : public Command
+{
+private:
+    Mundo& mundo;
+    int id;
+    float nuevaX;
+    float nuevaY;
+
+    float posicionAnteriorX;
+    float posicionAnteriorY;
+
+public:
+    MoverCommand(Mundo& mundo, int id, float x, float y)
+        : mundo(mundo), id(id),
+        nuevaX(x), nuevaY(y),
+        posicionAnteriorX(0), posicionAnteriorY(0)
+    {
+    }
+
+    void execute() override
+    {
+        if (ejecutado)
+            return;
+
+        Entidad* entidad = mundo.buscarEntidad(id);
+
+        if (entidad == nullptr)
+        {
+           
+            return;
+        }
+
+       
+        posicionAnteriorX = entidad->getX();
+        posicionAnteriorY = entidad->getY();
+
+        if (mundo.moverEntidad(id, nuevaX, nuevaY))
+        {
+            ejecutado = true;
+            std::cout << "se mueve" << std::endl;
+        }
+    }
+
+    void undo() override
+    {
+        if (!ejecutado)
+            return;
+
+        if (mundo.moverEntidad(id, posicionAnteriorX, posicionAnteriorY))
+        {
+            ejecutado = false;
+            std::cout << "Movimiento deshecho" << std::endl;
+        }
+    }
+};
+
+class EliminarCommand : public Command
+{
+private:
+    Mundo& mundo;
+    int id;
+
+    float posicionAnteriorX;
+    float posicionAnteriorY;
+
+public:
+    EliminarCommand(Mundo& mundo, int id): mundo(mundo), id(id), posicionAnteriorX(0), posicionAnteriorY(0)
+    {
+    }
+
+    void execute() override
+    {
+        if (ejecutado)
+            return;
+
+        Entidad* entidad = mundo.buscarEntidad(id);
+
+        if (entidad == nullptr)
+        {
+            std::cout << "Entidad no encontrada" << std::endl;
+            return;
+        }
+
+       
+        posicionAnteriorX = entidad->getX();
+        posicionAnteriorY = entidad->getY();
+
+        if (mundo.eliminarEntidad(id))
+        {
+            ejecutado = true;
+            std::cout << "Entidad eliminada correctamente" << std::endl;
+        }
+    }
+
+    void undo() override
+    {
+        if (!ejecutado)
+            return;
+
+        if (mundo.crearEntidad(id, posicionAnteriorX, posicionAnteriorY))
+        {
+            ejecutado = false;
+            std::cout << "Eliminacion deshecha" << std::endl;
+        }
+    }
+};
+
+class ConseguirCommand : public Command
+{
+private:
+    Jugador& jugador;
+    int id;
+
+public:
+    ConseguirCommand(Jugador& jugador, int id): jugador(jugador), id(id)
+    {
+    }
+
+    void execute() override
+    {
+        if (ejecutado)
+            return;
+
+        if (jugador.conseguirObjeto(id))
+        {
+            ejecutado = true;
+            std::cout << "Objeto conseguido" << std::endl;
+        }
+        else
+        {
+            std::cout << "Objeto ya obtenido" << std::endl;
+        }
+    }
+
+    void undo() override
+    {
+        if (!ejecutado)
+            return;
+
+        if (jugador.eliminarObjeto(id))
+        {
+            ejecutado = false;
+            std::cout << "Objeto retirado " << std::endl;
+        }
+    }
+};
+
+
 #pragma endregion
 
 int main()
