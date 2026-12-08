@@ -555,7 +555,29 @@ public:
         {
             return historial.size();
         }
-    
+       
+        void deshacerUltimo()
+        {
+           
+            if (historial.empty())
+            {
+                std::cout << "No hay comandos para deshacer" << std::endl;
+                return;
+            }
+
+            
+            historial.back()->undo();
+
+           
+            if (!historial.back()->fueEjecutado())
+            {
+                historial.pop_back();
+            }
+            else
+            {
+                std::cout << "No se pudo deshacer el comando" << std::endl;
+            }
+        }
 };
 
 #pragma endregion
