@@ -1,5 +1,6 @@
 #include <iostream>
 #include <vector>
+#include <Windows.h>
 
 
 // CLASES PRINCIPALES
@@ -191,6 +192,26 @@ public:
 
 #pragma endregion
 
+#pragma region Command
+
+class Command
+{
+protected:
+    bool ejecutado = false;
+
+public:
+    virtual ~Command() {}
+
+    virtual void execute() = 0;
+    virtual void undo() = 0;
+
+    bool fueEjecutado() const
+    {
+        return ejecutado;
+    }
+};
+
+#pragma endregion
 
 int main()
 {
