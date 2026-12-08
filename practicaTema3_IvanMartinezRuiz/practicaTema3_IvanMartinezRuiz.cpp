@@ -151,6 +151,38 @@ private:
     std::vector<Objeto> inventario;
 
 public:
+
+    bool conseguirObjeto(int id)
+    {
+        
+        for (const Objeto& objeto : inventario)
+        {
+            if (objeto.getId() == id)
+            {
+                return false;
+            }
+        }
+
+        inventario.push_back(Objeto(id));
+        return true;
+    }
+
+  
+    bool eliminarObjeto(int id)
+    {
+        for (auto it = inventario.begin(); it != inventario.end(); ++it)
+        {
+            if (it->getId() == id)
+            {
+                inventario.erase(it);
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+  
     const std::vector<Objeto>& getInventario() const
     {
         return inventario;
