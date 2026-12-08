@@ -73,6 +73,67 @@ private:
     std::vector<Entidad> entidades;
 
 public:
+
+    
+    bool crearEntidad(int id, float x, float y)
+    {
+       
+        for (const Entidad& entidad : entidades)
+        {
+            if (entidad.getId() == id)
+            {
+                return false;
+            }
+        }
+
+        entidades.push_back(Entidad(id, x, y));
+        return true;
+    }
+
+    
+    Entidad* buscarEntidad(int id)
+    {
+        for (Entidad& entidad : entidades)
+        {
+            if (entidad.getId() == id)
+            {
+                return &entidad;
+            }
+        }
+
+        return nullptr;
+    }
+
+    
+    bool moverEntidad(int id, float x, float y)
+    {
+        Entidad* entidad = buscarEntidad(id);
+
+        if (entidad == nullptr)
+        {
+            return false;
+        }
+
+        entidad->setPosicion(x, y);
+        return true;
+    }
+
+    
+    bool eliminarEntidad(int id)
+    {
+        for (auto it = entidades.begin(); it != entidades.end(); ++it)
+        {
+            if (it->getId() == id)
+            {
+                entidades.erase(it);
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    
     const std::vector<Entidad>& getEntidades() const
     {
         return entidades;
